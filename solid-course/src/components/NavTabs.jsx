@@ -1,4 +1,4 @@
-export default function NavTabs({ principles, active, onSelect }) {
+export default function NavTabs({ principles, active, onSelect, learned }) {
   return (
     <div style={{
       display: "flex",
@@ -26,6 +26,14 @@ export default function NavTabs({ principles, active, onSelect }) {
           }}
         >
           {pr.letter} — {pr.name.split(" ")[0]}
+          {/* show checkmark if learned */}
+          {learned.includes(i) && (
+            <span style={{
+              marginLeft: "6px",
+              fontSize: "10px",
+              color: pr.color
+            }}>✓</span>
+          )}
         </button>
       ))}
     </div>
