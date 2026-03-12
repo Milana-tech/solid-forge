@@ -1,35 +1,65 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
+import useWindowSize from "./hooks/useWindowSize";
+import { useState } from "react";
+import principles from "./data/principles";
+import Header from "./components/Header";
+import NavTabs from "./components/NavTabs";
+import PrincipleCard from "./components/PrincipleCard";
+import LearnTab from "./components/LearnTab";
+import QuizTab from "./components/QuizTab";
 
-function App() {
-  const [count, setCount] = useState(0)
+export default function App() {
+  const width = useWindowSize();
+  const [active, setActive] = useState(0);
+  const [tab, setTab] = useState("learn");
+
+  const p = principles[active];
+  const go = (i) => { setActive(i); setTab("learn"); };
 
   return (
-    <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.jsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn mor
-      </p>
-    </>
-  )
-}
+    <div style={{ minHeight: "100vh", background: "#0a0a0f", color: "#e8e8f0", fontFamily: "'Courier New', monospace", display: "flex", flexDirection: "column" }}>
+      <Header principles={principles} active={active} />
+      <NavTabs principles={principles} active={active} onSelect={go} />
 
-export default App
+      <div style={{ flex: 1, padding: width < 768 ? "16px 12px" : "24px", maxWidth: "960px", width: "100%", margin: "0 auto", boxSizing: "border-box" }}>
+        <PrincipleCard principle={p} />
+
+        <div style={{ display: "flex", gap: "8px", marginBottom: "18px" }}>
+          {[["learn", "📖 Learn"], ["quiz", "🧠 Quiz"]].map(([t, label]) => (
+            <button key={t} onClick={() => setTab(t)} style={{
+              padding: "8px 20px",
+              border: `1px solid ${tab === t ? p.color : "#2a2a3e"}`,
+              background: tab === t ? `${p.color}18` : "transparent",
+              color: tab === t ? p.color : "#555",
+              cursor: "pointer",
+              fontFamily: "inherit",
+              fontSize: "12px",
+              letterSpacing: "2px",
+              borderRadius: "4px",
+              transition: "all 0.2s",
+              fontWeight: tab === t ? "bold" : "normal"
+            }}>
+              {label}
+            </button>
+          ))}
+        </div>
+
+        {tab === "learn" && <LearnTab principle={p} />}
+        {tab === "quiz" && <QuizTab principle={p} />}
+
+        <div style={{ marginTop: "28px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+          <button onClick={() => go((active + 4) % 5)} style={{ padding: "10px 22px", background: "transparent", color: "#555", border: "1px solid #2a2a3e", borderRadius: "4px", cursor: "pointer", fontFamily: "inherit", fontSize: "11px", letterSpacing: "2px" }}>← PREV</button>
+          <div style={{ display: "flex", gap: "6px" }}>
+            {principles.map((_, i) => (
+              <div key={i} onClick={() => go(i)} style={{ width: i === active ? "24px" : "6px", height: "6px", borderRadius: "3px", background: i === active ? p.color : "#2a2a3e", transition: "all 0.3s", cursor: "pointer" }} />
+            ))}
+          </div>
+          <button onClick={() => go((active + 1) % 5)} style={{ padding: "10px 22px", background: p.color, color: "#000", border: "none", borderRadius: "4px", cursor: "pointer", fontFamily: "inherit", fontWeight: "bold", fontSize: "11px", letterSpacing: "2px" }}>NEXT →</button>
+        </div>
+      </div>
+
+      <div style={{ height: "3px", background: "#1a1a2e" }}>
+        <div style={{ height: "100%", width: `${((active + 1) / 5) * 100}%`, background: p.color, transition: "all 0.4s ease" }} />
+      </div>
+    </div>
+  );
+}
