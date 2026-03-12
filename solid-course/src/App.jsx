@@ -1,5 +1,5 @@
 import useWindowSize from "./hooks/useWindowSize";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import principles from "./data/principles";
 import Header from "./components/Header";
 import NavTabs from "./components/NavTabs";
@@ -9,8 +9,17 @@ import QuizTab from "./components/QuizTab";
 
 export default function App() {
   const width = useWindowSize();
-  const [active, setActive] = useState(0);
+
+  const [active, setActive] = useState(() => {
+    const saved = localStorage.getItem("lastPrinciple");
+    return saved !== null ? Number(saved) : 0;
+  });
+
   const [tab, setTab] = useState("learn");
+
+  useEffect(() => {
+    localStorage.setItem("lastPrinciple", active);
+  }, [active]);
 
   const p = principles[active];
   const go = (i) => { setActive(i); setTab("learn"); };
